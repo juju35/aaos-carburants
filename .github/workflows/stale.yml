@@ -10,6 +10,22 @@ permissions:
   pull-requests: write
 
 jobs:
+  # GitHub disables scheduled workflows after 60 days without repository activity:
+  # enabling them again every day resets that countdown, without any commit.
+  keepalive:
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Keep the scheduled workflows enabled
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          for workflow in stale.yml codeql.yml cleanup-branches.yml; do
+            gh workflow enable "$workflow" -R "$REPO"
+          done
+
   stale:
     runs-on: ubuntu-latest
     steps:
